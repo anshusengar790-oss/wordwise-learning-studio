@@ -1,0 +1,102 @@
+[
+  {
+    "name": "Find and complete a grammar lesson",
+    "sanity": true,
+    "viewport": "desktop",
+    "covers": [
+      "home",
+      "grammar library",
+      "multilingual search",
+      "lesson details",
+      "language switch",
+      "local progress"
+    ],
+    "description": "A student finds a Hindi topic and completes its lesson.",
+    "steps": [
+      "Open Grammar library",
+      "Search for Sangya and open Noun",
+      "Switch to हिंदी and mark the lesson complete",
+      "Open My progress and refresh"
+    ],
+    "expected": "Noun appears in completed lessons and its Hindi explanation is visible."
+  },
+  {
+    "name": "Explore a class and practise",
+    "viewport": "mobile",
+    "covers": [
+      "mobile navigation",
+      "class explorer",
+      "class filters",
+      "quiz generation",
+      "feedback",
+      "score tracking"
+    ],
+    "description": "A student opens a class and completes a short practice session.",
+    "steps": [
+      "Open the navigation menu and choose Class explorer",
+      "Choose Class 5 and open a lesson",
+      "Open Practice zone and start a Class 5 session",
+      "Answer the questions and continue to the score"
+    ],
+    "expected": "Class 5 lessons appear and the session shows explanations and a saved score."
+  },
+  {
+    "name": "Ask the tutor and translate",
+    "viewport": "desktop",
+    "covers": [
+      "AI tutor",
+      "language selection",
+      "linked lessons",
+      "translation",
+      "grammar notes",
+      "alternative translation"
+    ],
+    "description": "A student asks a grammar question and translates a sentence.",
+    "steps": [
+      "Open AI tutor and ask What is a noun? in Hindi",
+      "Read the explanation and open a linked lesson",
+      "Open Translator and translate मैं स्कूल जाता हूँ।",
+      "Copy the translation"
+    ],
+    "expected": "The tutor explains the topic, and the translator displays I go to school with a grammar note."
+  },
+  {
+    "name": "Look up a word and manage history",
+    "viewport": "desktop",
+    "covers": [
+      "dictionary",
+      "vocabulary",
+      "pronunciation",
+      "translation history opt-in",
+      "history clearing"
+    ],
+    "description": "A student explores a word and manages optional translation history.",
+    "steps": [
+      "Open Dictionary and look up curious",
+      "Read its Hindi meaning and try pronunciation",
+      "Open Translator and enable history",
+      "Translate Thank you. into Hindi",
+      "Clear history"
+    ],
+    "expected": "The dictionary shows the word entry and the saved translation disappears after clearing history."
+  },
+  {
+    "name": "Change appearance and validate feedback",
+    "viewport": "mobile",
+    "covers": [
+      "dark mode",
+      "responsive navigation",
+      "contact form",
+      "input validation",
+      "error state"
+    ],
+    "description": "A student changes appearance and checks the feedback form.",
+    "steps": [
+      "Switch to dark mode",
+      "Open the navigation menu and choose Contact from the footer",
+      "Try submitting an empty feedback form",
+      "Enter a short suggestion without personal information and submit"
+    ],
+    "expected": "Dark mode remains active, empty feedback is blocked and valid feedback receives a confirmation."
+  }
+]

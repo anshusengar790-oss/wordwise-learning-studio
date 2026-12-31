@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wordwise Learning Studio</title>
+    <link rel="icon" href="./wordwise/mark.svg" type="image/svg+xml" />
+    <meta
+      name="description"
+      content="English grammar lessons, Hindi translation, practice and AI tutoring."
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="app">
+      <aside id="sidebar" aria-label="Main navigation"></aside>
+      <div class="drawer-shade" id="drawer-shade"></div>
+      <div class="workspace">
+        <header id="topbar"></header>
+        <main id="main" tabindex="-1">
+          <p class="loading">Loading your learning workspace…</p>
+        </main>
+        <footer id="footer"></footer>
+      </div>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

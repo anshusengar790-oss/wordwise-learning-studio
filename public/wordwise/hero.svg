@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 280" fill="none">
+<defs>
+  <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#83b8a1" opacity=".45"/></pattern>
+</defs>
+<ellipse cx="225" cy="145" rx="173" ry="112" fill="url(#dots)" opacity=".7"/>
+<g stroke="#83b8a1" stroke-width="1.1" opacity=".65">
+ <ellipse cx="223" cy="147" rx="164" ry="92" transform="rotate(-13 223 147)" stroke-dasharray="4 6"/>
+ <path d="M48 211l177 57 174-63M65 223l158 51 157-57"/>
+</g>
+<!-- stacked books -->
+<g stroke="#153f36" stroke-width="2.2" stroke-linejoin="round">
+ <path d="M105 202l111 34 121-39v16l-121 39-111-35z" fill="#df7755"/>
+ <path d="M116 202l99 31 111-35v9l-111 35-99-31z" fill="#f8d8a4"/>
+ <path d="M216 233v9m-92-35 87 28m-85-23 84 28m12-1 95-31" stroke="#b5835f" stroke-width="1.2"/>
+ <path d="M105 202l112-35 120 30-121 39z" fill="#f0a177"/>
+ <path d="M94 188l112 31 123-39v13l-122 40-113-32z" fill="#86ad91"/>
+ <path d="M104 189l103 28 112-35v8l-112 36-103-29z" fill="#e2ddb1"/>
+ <path d="M207 217v9m-96-34 90 25m-86-19 86 24m13 0 98-31" stroke="#879672" stroke-width="1.2"/>
+ <path d="M94 188l114-37 121 29-123 39z" fill="#a2c6a1"/>
+</g>
+<!-- open book -->
+<g stroke="#173e35" stroke-width="2.5" stroke-linejoin="round">
+ <path d="M79 114c42-24 87-17 131 12 36-32 80-44 128-35l21 92c-52-7-100 6-145 30-45-24-88-32-133-24z" fill="#e17a55"/>
+ <path d="M87 105c45-21 87-12 124 17 36-32 80-42 125-36l17 90c-48-7-95 7-139 32-43-25-85-34-128-27z" fill="#e3b478"/>
+ <path d="M90 98c42-20 84-12 121 22 31-34 76-46 121-40l17 88c-48-5-91 10-135 36-39-30-80-42-124-35z" fill="#fff0cd"/>
+ <path d="M211 120c-4 28-2 54 3 84" stroke="#b58b58"/>
+ <path d="M91 163c45-7 83 6 121 35m8 0c41-23 81-36 127-33" stroke="#c49e65" stroke-width="1.3"/>
+</g>
+<!-- type and ruled lines -->
+<g stroke="#518170" stroke-width="2" stroke-linecap="round" opacity=".85">
+ <path d="M108 123c23-5 48-1 69 9m-68-1c23-5 47 0 67 10m-65-2c20-4 41 1 57 9m-56-1c18-2 34 1 49 8"/>
+ <path d="M232 127c23-18 51-28 79-29m-78 38c24-18 52-28 80-29m-78 38c23-16 51-26 79-28m-77 37c22-14 48-23 72-25"/>
+</g>
+<g transform="translate(106 40) rotate(-12)">
+ <rect width="49" height="52" rx="7" fill="#f6d38e" stroke="#173e35" stroke-width="2"/>
+ <text x="24.5" y="35" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="31" fill="#235347">Aa</text>
+</g>
+<g transform="translate(286 28) rotate(12)">
+ <rect width="48" height="37" rx="6" fill="#9dc7a9" stroke="#173e35" stroke-width="2"/>
+ <path d="M11 13h26m-26 7h20m-20 7h13" stroke="#285849" stroke-width="2" stroke-linecap="round"/>
+</g>
+<!-- pencil -->
+<g transform="translate(340 73) rotate(29)" stroke="#173e35" stroke-width="2" stroke-linejoin="round">
+ <path d="M0 0h12v86L6 100 0 86z" fill="#e68058"/>
+ <path d="M0 12h12M4 12v74m4-74v74" stroke="#ad573d" stroke-width="1.2"/>
+ <path d="M0 86l6 14 6-14z" fill="#f5d497"/><path d="M4 95l2 5 2-5z" fill="#173e35"/>
+ <path d="M0 0q6-5 12 0v12H0z" fill="#f5c396"/>
+</g>
+<g fill="#f4ce83"><circle cx="66" cy="98" r="3"/><circle cx="381" cy="135" r="3"/><circle cx="181" cy="37" r="2"/></g>
+<g stroke="#f4ce83" stroke-width="1.8" stroke-linecap="round">
+ <path d="M65 67v12m-6-6h12M365 37v12m-6-6h12M49 169v9m-4.5-4.5h9"/>
+</g>
+</svg>
