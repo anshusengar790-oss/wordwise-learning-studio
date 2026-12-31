@@ -1096,3 +1096,29 @@ h3 {
     animation: none !important;
   }
 }
+
+/* PWA Install Button */
+.install-app {
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid var(--green);
+  border-radius: 11px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.install-app:hover {
+  background: var(--green);
+  color: var(--bg);
+}
+
+@media (max-width: 570px) {
+  .install-app {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+}

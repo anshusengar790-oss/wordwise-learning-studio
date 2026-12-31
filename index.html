@@ -1,8 +1,11 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#174c40" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/wordwise/mark.svg" />
 
   <title>Wordwise Learning Studio</title>
 
@@ -24,7 +27,7 @@
       <header id="topbar"></header>
 
       <main id="main" tabindex="-1">
-        <p class="loading">Loading your learning workspace…</p>
+        <p class="loading">Loading your learning workspaceâ€¦</p>
       </main>
 
       <footer id="footer"></footer>
@@ -34,5 +37,12 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="./src/main.ts"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/service-worker.js").catch(console.error);
+      });
+    }
+  </script>
 </body>
 </html>

@@ -560,3 +560,40 @@ async function start() {
   }
 }
 start();
+
+// PWA installation
+let deferredInstallPrompt = null;
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+
+  const button = document.getElementById("install-app");
+  if (button) button.hidden = false;
+});
+
+document.addEventListener("click", async event => {
+  const button = event.target.closest("#install-app");
+  if (!button) return;
+
+  if (!deferredInstallPrompt) return;
+
+  button.disabled = true;
+
+  try {
+    await deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+  } catch (error) {
+    console.error("Installation failed:", error);
+  } finally {
+    deferredInstallPrompt = null;
+    button.hidden = true;
+    button.disabled = false;
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  const button = document.getElementById("install-app");
+  if (button) button.hidden = true;
+});

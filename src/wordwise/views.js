@@ -1,4 +1,4 @@
-import {
+﻿import {
   icon,
   esc,
   link,
@@ -73,10 +73,11 @@ export function topbar(s, route) {
   <div class="crumb"><span>Workspace</span><span> / </span><b>${esc(routeNames[route] || 'Home')}</b></div>
   <div class="top-actions">
     <div class="search-wrap"><form id="global-search" class="search-field" role="search">${icon('search', 19)}
-      <input id="search-input" name="q" aria-label="Search grammar in English, Hindi or Hinglish" placeholder="Search grammar topics…" autocomplete="off" maxlength="160">
+      <input id="search-input" name="q" aria-label="Search grammar in English, Hindi or Hinglish" placeholder="Search grammar topicsâ€¦" autocomplete="off" maxlength="160">
       <kbd>Ctrl K</kbd></form><div class="suggestions" id="suggestions" hidden></div>
     </div>
     <label class="class-select">${icon('graduation', 19)}<select id="preferred-class" aria-label="Preferred class">${classOptions(s.level)}</select></label>
+    <button class="button install-app" id="install-app" type="button" hidden>Install App</button>
     <button class="icon-button" data-action="theme" aria-label="Switch to ${s.theme === 'dark' ? 'light' : 'dark'} mode">${icon(s.theme === 'dark' ? 'sun' : 'moon', 19)}</button>
   </div>`;
 }
@@ -147,10 +148,10 @@ export function library(s, params, writing = false) {
     <div class="field"><label for="level-filter">Class</label><select id="level-filter" name="level">${classOptions(level, true)}</select></div>
     <button class="button" type="submit">Find lessons ${icon('search', 17)}</button>
   </form>
-  <div id="lesson-results" class="loading" data-category="${esc(cat)}">Loading lessons…</div>`;
+  <div id="lesson-results" class="loading" data-category="${esc(cat)}">Loading lessonsâ€¦</div>`;
 }
 export function classes(s) {
-  return `${head('Class explorer', 'Classes 1–10', 'Choose a class to explore its suggested grammar and writing lessons.')}
+  return `${head('Class explorer', 'Classes 1â€“10', 'Choose a class to explore its suggested grammar and writing lessons.')}
   <div class="class-grid">${Array.from({ length: 10 }, (_, i) => {
     let n = i + 1;
     let count = s.lessons.filter(x => x.class_level === n).length;
@@ -176,7 +177,7 @@ export function lessonView(s, id) {
       <h1 style="margin-top:12px">${esc(x.name)}</h1></div>
     <div class="segment" aria-label="Explanation language">${[
       ['en', 'English'],
-      ['hi', 'हिंदी'],
+      ['hi', 'à¤¹à¤¿à¤‚à¤¦à¥€'],
       ['hinglish', 'Hinglish'],
     ]
       .map(
@@ -193,7 +194,7 @@ export function lessonView(s, id) {
       <button class="option" data-action="lesson-answer" data-correct="false">${esc(x.common_mistake)}</button>
       <button class="option" data-action="lesson-answer" data-correct="true">${esc(x.example)}</button><div id="lesson-feedback" aria-live="polite"></div>
     </section>
-    <div class="actions"><button class="button" data-action="complete" data-id="${esc(id)}">${icon('check', 18)} ${done ? 'Completed · undo' : 'Mark lesson complete'}</button>
+    <div class="actions"><button class="button" data-action="complete" data-id="${esc(id)}">${icon('check', 18)} ${done ? 'Completed Â· undo' : 'Mark lesson complete'}</button>
       ${link('practice?topic=' + encodeURIComponent(x.name), 'Practise this topic', 'button secondary', 'target')}</div>
     ${prereq.length ? `<section class="section"><h2>Before this lesson</h2><div class="actions">${prereq.map(l => link('lesson/' + l.id, esc(l.name), 'text-link', '')).join('')}</div></section>` : ''}
     ${related.length ? `<section class="section"><div class="section-head"><h2>Related lessons</h2></div><div class="lesson-grid">${related.map(l => lessonCard(l, s.completed)).join('')}</div></section>` : ''}
@@ -205,15 +206,15 @@ export function progress(s) {
   let correct = attempts.reduce((a, b) => a + b.correct, 0),
     total = attempts.reduce((a, b) => a + b.total, 0);
   return `${head('Your workspace', 'My progress', 'Your learning progress is saved in this browser.')}
-    <div class="stat-grid"><div class="card stat"><b>${done.length}</b>Lessons completed</div><div class="card stat"><b>${attempts.length}</b>Practice sessions</div><div class="card stat"><b>${total ? Math.round((correct / total) * 100) + '%' : '—'}</b>Accuracy</div></div>
+    <div class="stat-grid"><div class="card stat"><b>${done.length}</b>Lessons completed</div><div class="card stat"><b>${attempts.length}</b>Practice sessions</div><div class="card stat"><b>${total ? Math.round((correct / total) * 100) + '%' : 'â€”'}</b>Accuracy</div></div>
     <section class="section"><div class="section-head"><h2>Completed lessons</h2></div>
       ${done.length ? `<div class="lesson-grid">${done.map(x => lessonCard(x, s.completed)).join('')}</div>` : '<div class="notice">Complete a lesson to see it here.</div>'}</section>
     <section class="section"><button class="button secondary" data-action="reset-progress">Clear local progress</button></section>`;
 }
 export function information(route) {
   if (route === 'about')
-    return `${head('Wordwise', 'About us', 'A learning workspace for English grammar and Hindi–English practice.')}
-    <div class="card panel content-width"><h2>Learning approach</h2><p>Wordwise brings together short lessons, examples and practice for students in Classes 1–10. Explanations are available in English, Hindi and Hinglish.</p>
+    return `${head('Wordwise', 'About us', 'A learning workspace for English grammar and Hindiâ€“English practice.')}
+    <div class="card panel content-width"><h2>Learning approach</h2><p>Wordwise brings together short lessons, examples and practice for students in Classes 1â€“10. Explanations are available in English, Hindi and Hinglish.</p>
     <p>Class assignments are suggested learning levels. Teachers can adapt the sequence to their school curriculum.</p>
     <p>Curriculum reference points include <a class="text-link" href="https://ncert.nic.in/pdf/publication/otherpublications/tilops101.pdf" target="_blank" rel="noreferrer">NCERT learning outcomes</a> and <a class="text-link" href="https://cbseacademic.nic.in/curriculum_2027.html" target="_blank" rel="noreferrer">CBSE curriculum</a>.</p></div>`;
   if (route === 'contact')
@@ -226,3 +227,5 @@ export function information(route) {
     <h2 style="margin-top:20px">Service records</h2><p>Feedback is stored for the site operator to review. AI requests are processed by the hosting platform. The application does not require student accounts.</p>
     <button class="button secondary" data-action="clear-local" style="margin-top:16px">Clear local learning data</button></div>`;
 }
+
+
