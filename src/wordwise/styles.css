@@ -1141,15 +1141,17 @@ h3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--line);
   border-radius: 9px;
   color: var(--muted);
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
-.creator-social a:hover {
+.creator-social a:hover, .creator-social a:focus-visible {
   color: var(--green);
   background: var(--mint);
+  border-color: var(--green);
 }
 .creator-social svg {
   width: 17px;
