@@ -121,6 +121,11 @@ export function home(s) {
       <h1 id="hero-title">English, made clear.</h1>
       <p>Explore a growing English learning library for Classes 1–10. Study grammar, practise writing and discover Hindi–English translations.</p>
       <div class="hero-actions">${link('library', 'Explore grammar', 'button', 'arrow')}${link('classes', 'Browse classes', 'text-link', '')}</div>
+      <div class="creator-signature">
+        <span class="signature-brand">Wordwise</span>
+        <span class="signature-by">by</span>
+        <a class="signature-handle" href="https://www.instagram.com/x.ansh.u/" target="_blank" rel="noopener noreferrer" aria-label="@x.ansh.u on Instagram (opens in a new tab)">@x.ansh.u</a>
+      </div>
     </div><img class="hero-art" src="./wordwise/hero.svg" alt="" aria-hidden="true">
   </section>
   <section class="section"><div class="section-head"><div><h2>Quick tools</h2><p>Pick a tool for your next learning session.</p></div></div>

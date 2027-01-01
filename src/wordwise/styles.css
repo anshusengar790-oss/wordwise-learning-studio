@@ -444,6 +444,53 @@ h3 {
 .hero-actions {
   margin-top: 21px;
 }
+.creator-signature {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 14px;
+  color: #d4e4d5;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.signature-brand {
+  font: 600 17px/1.4 Georgia, serif;
+  letter-spacing: -0.04em;
+  color: #fff3d9;
+}
+.signature-handle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 3px;
+  margin: -8px -3px;
+  color: #f3d390;
+  text-decoration: underline;
+  text-decoration-color: #f3d39080;
+  text-underline-offset: 3px;
+}
+.signature-handle:hover,
+.signature-handle:focus-visible {
+  color: #fff3d9;
+  text-decoration-color: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .signature-by {
+    animation: signature-fade 400ms ease-out 150ms both;
+  }
+  .signature-handle {
+    animation: signature-rise 550ms ease-out 320ms both;
+  }
+}
+@keyframes signature-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes signature-rise {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .button {
   display: inline-flex;
   align-items: center;
