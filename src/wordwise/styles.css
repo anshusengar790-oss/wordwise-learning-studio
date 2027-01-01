@@ -1167,3 +1167,39 @@ h3 {
     align-items: flex-start;
   }
 }
+
+/* Reading and study tools */
+body {
+  font-size: 16px;
+}
+.prewrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.word-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.word-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px;
+  text-align: left;
+  color: var(--ink);
+}
+.word-card strong {
+  font-size: 19px;
+  color: var(--green);
+}
+.word-card small {
+  color: var(--muted);
+}
+.word-card:hover {
+  border-color: var(--green);
+}
+.content-width .panel p + p {
+  margin-top: 8px;
+}

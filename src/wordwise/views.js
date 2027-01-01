@@ -27,6 +27,7 @@ export const navGroups = [
       ['tutor', 'spark', 'AI tutor'],
       ['dictionary', 'dictionary', 'Dictionary'],
       ['vocabulary', 'type', 'Vocabulary'],
+      ['encyclopedia', 'book', 'Encyclopedia'],
       ['practice', 'target', 'Practice zone'],
       ['tests', 'quiz', 'Quizzes & tests'],
     ],
@@ -41,6 +42,9 @@ export const routeNames = {
   tutor: 'AI tutor',
   dictionary: 'Dictionary',
   vocabulary: 'Vocabulary',
+  encyclopedia: 'Encyclopedia',
+  'translation-bank': 'Sentence library',
+  'writing-studio': 'Letter studio',
   practice: 'Practice zone',
   tests: 'Quizzes & tests',
   progress: 'My progress',
@@ -115,7 +119,7 @@ export function home(s) {
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy"><div class="eyebrow">${icon('spark', 16)} YOUR LEARNING STUDIO</div>
       <h1 id="hero-title">English, made clear.</h1>
-      <p>Explore grammar, translate sentences and practise with lessons in English, Hindi and Hinglish.</p>
+      <p>Explore a growing English learning library for Classes 1–10. Study grammar, practise writing and discover Hindi–English translations.</p>
       <div class="hero-actions">${link('library', 'Explore grammar', 'button', 'arrow')}${link('classes', 'Browse classes', 'text-link', '')}</div>
     </div><img class="hero-art" src="./wordwise/hero.svg" alt="" aria-hidden="true">
   </section>
@@ -131,6 +135,15 @@ export function home(s) {
       })
       .join('')}</div>
   </section>
+  <section class="section"><div class="section-head"><div><h2>Study resources</h2><p>Explore the learning tools at your own pace.</p></div></div>
+    <div class="tool-grid">
+      ${[
+        ['translation-bank', 'translate', 'mint', 'Sentence library', 'Browse bilingual teaching examples by topic.'],
+        ['vocabulary', 'type', 'peach', 'Vocabulary', 'Explore words, meanings and examples.'],
+        ['writing-studio', 'pen', 'yellow', 'Letter studio', 'Plan and draft letters step by step.'],
+        ['encyclopedia', 'book', 'blue', 'Encyclopedia', 'Find background information on school topics.'],
+      ].map(([r,i,t,n,d]) => `<a class="card tool-card" href="#/${r}"><div class="card-top">${tile(i,t)}<span class="card-arrow">${icon('diagonal',18)}</span></div><h3>${n}</h3><p>${d}</p></a>`).join('')}
+    </div></section>
   <section class="section"><div class="section-head"><div><h2>For your class</h2><p>Suggested lessons for Class ${s.level}.</p></div>${link('classes', 'All classes')}</div>
     <div class="lesson-grid">${s.lessons
       .filter(x => x.class_level === s.level)
@@ -143,6 +156,7 @@ export function library(s, params, writing = false) {
     cat = writing ? 'Writing skills' : params.get('category') || '',
     level = +params.get('level') || 0;
   return `${head('Learning library', writing ? 'Writing skills' : 'Grammar library', writing ? 'Learn how to plan and structure different kinds of writing.' : 'Find a lesson in English, Hindi or Hinglish. Filter by class or topic.')}
+  ${writing ? `<div class="card panel section"><h2>Letter studio</h2><p>Build a friendly letter, formal request or letter to the editor step by step.</p>${link('writing-studio', 'Open letter studio', 'button secondary')}</div>` : ''}
   <form id="library-filters" class="filters">
     <div class="field"><label for="lesson-query">Search lessons</label><input id="lesson-query" name="q" value="${esc(q)}" placeholder="Try Sangya or present tense"></div>
     ${writing ? '' : `<div class="field"><label for="category">Topic</label><select id="category" name="category"><option value="">All topics</option>${categories.map(c => `<option ${c === cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`}
@@ -186,15 +200,17 @@ export function lessonView(s, id) {
           `<button data-action="language" data-value="${k}" class="${lang === k ? 'selected' : ''}" aria-pressed="${lang === k}">${n}</button>`
       )
       .join('')}</div>
-    <section class="card panel section"><h2>Explanation</h2><p lang="${lang === 'hi' ? 'hi' : 'en'}">${esc(x.definitions[lang])}</p>
+    <section class="card panel section"><h2>Explanation</h2>
+      ${!x.definitions[lang] ? '<p class="subtle">This lesson is currently available in English and Hindi.</p>' : ''}
+      <p lang="${lang === 'hi' ? 'hi' : 'en'}">${esc(x.definitions[lang] || x.definitions.en)}</p>
       <div class="rule"><strong>Rule and structure</strong><p lang="${lang === 'hi' ? 'hi' : 'en'}">${esc(x.rules?.[lang] || x.rule)}</p></div></section>
     <section class="card panel"><h2>Examples</h2><div class="example"><strong>Correct usage</strong><p>${esc(x.example)}</p></div>
-      <div class="example wrong"><strong>Common mistake</strong><p>${esc(x.common_mistake)}</p></div>
+      ${x.common_mistake ? `<div class="example wrong"><strong>Common mistake</strong><p>${esc(x.common_mistake)}</p></div>` : ''}
       <p class="subtle">${esc(x.explanation)}</p></section>
-    <section class="card panel"><h2>Check your understanding</h2><p>Which example follows the rule?</p>
+    ${x.common_mistake ? `<section class="card panel"><h2>Check your understanding</h2><p>Which example follows the rule?</p>
       <button class="option" data-action="lesson-answer" data-correct="false">${esc(x.common_mistake)}</button>
       <button class="option" data-action="lesson-answer" data-correct="true">${esc(x.example)}</button><div id="lesson-feedback" aria-live="polite"></div>
-    </section>
+    </section>` : `<section class="card panel"><h2>Try it yourself</h2><p>Write your own example using the rule above, then practise this topic.</p></section>`}
     <div class="actions"><button class="button" data-action="complete" data-id="${esc(id)}">${icon('check', 18)} ${done ? 'Completed Â· undo' : 'Mark lesson complete'}</button>
       ${link('practice?topic=' + encodeURIComponent(x.name), 'Practise this topic', 'button secondary', 'target')}</div>
     ${prereq.length ? `<section class="section"><h2>Before this lesson</h2><div class="actions">${prereq.map(l => link('lesson/' + l.id, esc(l.name), 'text-link', '')).join('')}</div></section>` : ''}
@@ -224,8 +240,8 @@ export function information(route) {
       <button class="button" type="submit">Send feedback ${icon('mail', 17)}</button><div id="contact-result" aria-live="polite"></div></form>`;
   return `${head('Wordwise', 'Privacy policy', 'How this learning workspace handles information.')}
     <div class="card panel content-width"><h2>Browser storage</h2><p>Class preference, theme, lesson completion and quiz scores are stored on this device. Translation history is off by default and can be enabled or cleared in the translator.</p>
-    <h2 style="margin-top:20px">External services</h2><p>When you use the tutor, translator or dictionary, the text or word you enter may be sent to the configured service. Avoid entering personal information. AI responses may contain mistakes.</p>
-    <h2 style="margin-top:20px">Service records</h2><p>Feedback is stored for the site operator to review. AI requests are processed by the hosting platform. The application does not require student accounts.</p>
+    <h2 style="margin-top:20px">External services</h2><p>Tutor questions, letter details and translation text may be sent to the configured AI provider. Translation text may also be sent to MyMemory. Dictionary words may be sent to the Free Dictionary API. Encyclopedia searches and optional tutor research are sent to Wikipedia. Avoid entering personal information. AI responses may contain mistakes.</p>
+    <h2 style="margin-top:20px">Service records</h2><p>Feedback is stored for the site operator to review. The application does not require student accounts.</p>
     <button class="button secondary" data-action="clear-local" style="margin-top:16px">Clear local learning data</button></div>`;
 }
 

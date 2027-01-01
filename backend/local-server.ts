@@ -2,10 +2,11 @@ import express from "express";
 import { resolve } from "node:path";
 import { appendFile } from "node:fs/promises";
 
-import { lessons } from "./curriculum.ts";
+import { lessons } from "./learning-library.ts";
 import { questions } from "./questions.ts";
-import { phrases } from "./phrases.ts";
-import { lexicon } from "./lexicon.ts";
+import { learnerWords as lexicon, vocabularyPage } from "./word-collection.ts";
+import { answerTutor, translateText, draftLetter, wikiSearch } from "./learning-services.ts";
+import { bankPage } from "./translation-bank.ts";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -134,7 +135,7 @@ function makeQuestions(x: (typeof lessons)[number]) {
     }
   }
 
-  result.push({
+  if (x.common_mistake) result.push({
     ...base,
     id: x.id + "-usage",
     prompt: "Which example follows the lesson on " + x.name + "?",
@@ -304,127 +305,59 @@ app.post("/api/quiz", (req, res) => {
   });
 });
 
-// TUTOR
-app.post("/api/tutor", (req, res) => {
-  const question = String(req.body.question || "").trim();
-  const language = String(req.body.language || "en");
-  const level = Number(req.body.class_level || 5);
-
-  if (
-    question.length < 2 ||
-    question.length > 1200 ||
-    !["en", "hi", "hinglish"].includes(language) ||
-    level < 1 ||
-    level > 10
-  ) {
-    return res.status(400).json({
-      detail: "Please check the question and class.",
-    });
+// TUTOR AND TRANSLATION
+app.post("/api/tutor", async (req, res) => {
+  const b = req.body || {};
+  const question = typeof b.question === "string" ? b.question.trim() : "";
+  const language = String(b.language || "en");
+  const level = Number(b.class_level || 5);
+  if (question.length < 2 || question.length > 1200 || !["en", "hi", "hinglish"].includes(language)
+      || !Number.isInteger(level) || level < 1 || level > 10) {
+    return res.status(400).json({ detail: "Please check the question and class." });
   }
-
-  const matches = search(question).slice(0, 4);
-
-  if (!matches.length) {
-    return res.status(503).json({
-      detail: "No matching curriculum lesson found.",
-    });
-  }
-
-  const x = matches[0];
-  const lang = language as "en" | "hi" | "hinglish";
-
-  res.json({
-    answer: [
-      x.definitions[lang] || x.definitions.en,
-      x.rules?.[lang] || x.rule,
-      x.example,
-    ].join("\n\n"),
-    source: "Curriculum reference",
-    lessons: matches.map((l) => l.id),
-  });
+  const history = Array.isArray(b.history) ? b.history.slice(-4)
+    .filter((x: any) => typeof x?.question === "string" && typeof x?.answer === "string")
+    .map((x: any) => ({ question: x.question.slice(0, 1200), answer: x.answer.slice(0, 2000) })) : [];
+  const result = await answerTutor({ question, language: language as "en" | "hi" | "hinglish",
+    level, previous: typeof b.previous === "string" ? b.previous.slice(0, 100) : "",
+    research: b.research === true, history });
+  res.json(result);
 });
 
-// TRANSLATION
 app.post("/api/translate", async (req, res) => {
-  const text = String(req.body.text || "").trim();
-  const source = String(req.body.source || "");
-  const target = String(req.body.target || "");
-
-  if (
-    !text ||
-    Buffer.byteLength(text, "utf8") > 450 ||
-    !["en", "hi"].includes(source) ||
-    !["en", "hi"].includes(target) ||
-    source === target
-  ) {
-    return res.status(400).json({
-      detail: "Enter valid text and choose different languages.",
-    });
+  const b = req.body || {};
+  const text = typeof b.text === "string" ? b.text.trim() : "";
+  const source = String(b.source || ""), target = String(b.target || "");
+  if (!text || text.length > 3000 || !["en","hi"].includes(source) || !["en","hi"].includes(target) || source === target) {
+    return res.status(400).json({ detail: "Enter text and choose two different languages." });
   }
-
-  const norm = (s: string) => normalize(s).replace(/[.!?।]+$/u, "");
-
-  const phrase = phrases.find(
-    (p) => norm(p[source as "en" | "hi"]) === norm(text),
-  );
-
-  if (phrase) {
-    return res.json({
-      translation: phrase[target as "en" | "hi"],
-      alternative: source === "hi" ? phrase.alternative : "",
-      provider: "Local phrase collection",
-      word_notes: [],
-      explanation: "Local curated translation.",
-    });
-  }
-
-  try {
-    const params = new URLSearchParams({
-      q: text,
-      langpair: `${source}|${target}`,
-      mt: "1",
-    });
-
-    const response = await fetch(
-      `https://api.mymemory.translated.net/get?${params}`,
-      {
-        signal: AbortSignal.timeout(10000),
-        headers: {
-          Accept: "application/json",
-        },
-      },
-    );
-
-    if (!response.ok) {
-      throw new Error("Translation service unavailable.");
-    }
-
-    const data: any = await response.json();
-
-    if (
-      Number(data.responseStatus) !== 200 ||
-      !data.responseData?.translatedText
-    ) {
-      throw new Error("Translation quota or service limit reached.");
-    }
-
-    return res.json({
-      translation: data.responseData.translatedText,
-      alternative: "",
-      provider: "MyMemory Translation API",
-      word_notes: [],
-      explanation: "Machine translation. Review the result for accuracy.",
-    });
-  } catch (error) {
-    return res.status(503).json({
-      detail:
-        error instanceof Error
-          ? error.message
-          : "Translation service is temporarily unavailable.",
-    });
-  }
+  try { res.json(await translateText(text, source as "en" | "hi", target as "en" | "hi")); }
+  catch (e) { res.status(503).json({ detail: e instanceof Error ? e.message : "Translation unavailable." }); }
 });
 
+app.get("/api/translation-library", (req, res) => {
+  res.json(bankPage(Number(req.query.page || 1), String(req.query.q || "").slice(0, 100)));
+});
+app.get("/api/vocabulary", (req, res) => {
+  res.json(vocabularyPage(String(req.query.q || "").slice(0, 40), Number(req.query.page || 1)));
+});
+app.get("/api/encyclopedia", async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 160);
+  const language = req.query.language === "hi" ? "hi" : "en";
+  if (q.length < 2) return res.status(400).json({ detail: "Enter a topic to search." });
+  try { res.json({ sources: await wikiSearch(q, language) }); }
+  catch { res.status(503).json({ detail: "Wikipedia is temporarily unavailable. Please try again." }); }
+});
+app.post("/api/letter", async (req, res) => {
+  const b = req.body || {};
+  const fields = ["kind","recipient","subject","details","sender"] as const;
+  if (fields.some(k => typeof b[k] !== "string" || !b[k].trim() || b[k].length > (k === "details" ? 1500 : 160))
+      || !["friendly","formal","application","complaint","editor"].includes(b.kind)) {
+    return res.status(400).json({ detail: "Complete each letter field with a short description." });
+  }
+  res.json(await draftLetter({ kind: b.kind.trim(), recipient: b.recipient.trim(), subject: b.subject.trim(),
+    details: b.details.trim(), sender: b.sender.trim() }));
+});
 // FEEDBACK
 app.post("/api/feedback", async (req, res) => {
   const message =

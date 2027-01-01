@@ -13,6 +13,7 @@ import {
 } from './ui.js';
 import * as views from './views.js';
 import * as tools from './tools.js';
+import * as study from './study-tools.js';
 
 const state = {
   lessons: [],
@@ -24,6 +25,8 @@ const state = {
   saveHistory: readStore('saveHistory', false),
   translationDraft: { source: 'hi', text: '' },
   quiz: null,
+  tutorHistory: [],
+  tutorPrevious: '',
 };
 const main = document.querySelector('#main');
 let current = { route: 'home', params: new URLSearchParams() },
@@ -81,6 +84,15 @@ function render(scroll = true) {
     case 'tutor':
       html = tools.tutor(state);
       break;
+    case 'translation-bank':
+      html = study.sentenceLibrary();
+      break;
+    case 'encyclopedia':
+      html = study.encyclopedia();
+      break;
+    case 'writing-studio':
+      html = study.letterStudio();
+      break;
     case 'dictionary':
       html = tools.dictionary(state);
       break;
@@ -107,10 +119,37 @@ function render(scroll = true) {
       html = views.information('about');
   }
   main.innerHTML = html;
+  if (route === 'translation-bank') loadBank(1, '');
+  if (route === 'vocabulary') loadVocabulary(1, '');
   document.title = (views.routeNames[route] || 'Home') + ' | Wordwise';
   if (route === 'library' || route === 'writing')
     loadLibrary(params, route === 'writing');
   if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
+}
+async function loadBank(page, query) {
+  const el = document.querySelector('#bank-results');
+  if (!el) return;
+  el.innerHTML = '<p class="subtle">Loading sentences…</p>';
+  try {
+    const data = await api('/translation-library?' + new URLSearchParams({ page, q: query }));
+    if (el.isConnected) el.innerHTML = study.bankResults(data, query);
+  } catch (e) { if (el.isConnected) el.innerHTML = errorBox(e); }
+}
+async function loadVocabulary(page, query) {
+  const el = document.querySelector('#vocab-results');
+  if (!el) return;
+  el.innerHTML = '<p class="subtle">Loading words…</p>';
+  try {
+    const data = await api('/vocabulary?' + new URLSearchParams({ page, q: query }));
+    if (!el.isConnected) return;
+    el.innerHTML = `<p class="subtle">${data.total} words · Page ${data.page} of ${data.pages || 1}</p>
+      <div class="word-grid">${data.words.map(w => `<button class="card word-card" data-action="lookup-word" data-word="${esc(w.word)}">
+        <strong>${esc(w.word)}</strong><span>${esc(w.part)} · ${esc(w.hindi)}</span><small>${esc(w.definition)}</small></button>`).join('')}</div>
+      <div class="actions">
+        <button class="button secondary" data-action="vocab-page" data-page="${data.page - 1}" data-query="${esc(query)}" ${data.page <= 1 ? 'disabled' : ''}>Previous</button>
+        <button class="button secondary" data-action="vocab-page" data-page="${data.page + 1}" data-query="${esc(query)}" ${data.page >= data.pages ? 'disabled' : ''}>Next</button>
+      </div>`;
+  } catch (e) { if (el.isConnected) el.innerHTML = errorBox(e); }
 }
 async function loadLibrary(params, writing) {
   const el = document.querySelector('#lesson-results');
@@ -257,8 +296,43 @@ document.addEventListener('submit', async event => {
         question: v.question,
         language: v.language,
         class_level: +v.level,
+        research: v.research === 'on',
+        previous: state.tutorPrevious,
+        history: state.tutorHistory,
       });
-      if (el.isConnected) el.innerHTML = tools.tutorResult(data, state);
+      if (el.isConnected) {
+        state.tutorPrevious = data.lessons[0] || '';
+        state.tutorHistory.push({ question: v.question, answer: data.answer });
+        state.tutorHistory = state.tutorHistory.slice(-4);
+        el.innerHTML = tools.tutorResult(data, state);
+        form.querySelector('#tutor-question').value = '';
+        form.querySelector('#tutor-question').placeholder = 'Ask a follow-up question';
+      }
+    });
+    return;
+  }
+  if (id === 'bank-form' || id === 'vocab-form') {
+    event.preventDefault();
+    const q = values(form).q.trim();
+    if (id === 'bank-form') await loadBank(1, q);
+    else await loadVocabulary(1, q);
+    return;
+  }
+  if (id === 'encyclopedia-form') {
+    event.preventDefault();
+    const v = values(form);
+    await runForm(form, '#wiki-results', async el => {
+      const data = await api('/encyclopedia?' + new URLSearchParams(v));
+      if (el.isConnected) el.innerHTML = study.wikiResults(data.sources);
+    });
+    return;
+  }
+  if (id === 'letter-form') {
+    event.preventDefault();
+    await runForm(form, '#letter-result', async el => {
+      const data = await post('/letter', values(form));
+      if (el.isConnected) el.innerHTML = `<div class="example"><strong>Your draft</strong>
+        <p class="prewrap">${esc(data.draft)}</p></div><p class="subtle">${esc(data.source)}</p>`;
     });
     return;
   }
@@ -427,9 +501,27 @@ document.addEventListener('click', async event => {
       document.querySelector('#tutor-question').value = btn.dataset.question;
       document.querySelector('#tutor-question').focus();
       break;
+    case 'clear-tutor':
+      state.tutorHistory = [];
+      state.tutorPrevious = '';
+      document.querySelector('#tutor-result').innerHTML = '';
+      document.querySelector('#tutor-question').value = '';
+      document.querySelector('#tutor-question').placeholder = 'What is a preposition?';
+      break;
+    case 'bank-page':
+      await loadBank(+btn.dataset.page, btn.dataset.query || '');
+      break;
+    case 'bank-use':
+      state.translationDraft = { source: 'en', text: btn.dataset.text };
+      navigate('translate');
+      break;
+    case 'vocab-page':
+      await loadVocabulary(+btn.dataset.page, btn.dataset.query || '');
+      break;
     case 'lookup-word':
       document.querySelector('#dictionary-word').value = btn.dataset.word;
       document.querySelector('#dictionary-form').requestSubmit();
+      document.querySelector('#dictionary-form').scrollIntoView({ block: 'start', behavior: 'smooth' });
       break;
     case 'speak': {
       if (!('speechSynthesis' in window)) {

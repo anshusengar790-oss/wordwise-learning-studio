@@ -12,6 +12,7 @@ export function translator(s) {
   let d = s.translationDraft,
     history = s.saveHistory ? readStore('translations', []) : [];
   return `${head('Learning tools', 'Translator', 'Translate between Hindi and English, then explore the sentence structure.')}
+  <div class="actions">${link('translation-bank', 'Browse sentence library', 'button secondary')}</div>
   <form id="translate-form" class="card panel content-width stack">
     <div class="form-grid">
       <div class="field"><label for="source">From</label><select id="source" name="source">
@@ -50,7 +51,9 @@ export function tutor(s) {
         <option value="en">English</option><option value="hi">हिंदी</option><option value="hinglish">Hinglish</option></select></div>
         <div class="field"><label for="tutor-class">Class</label><select id="tutor-class" name="level">${classOptions(s.level)}</select></div></div>
       <div class="field"><label for="tutor-question">Your question</label><textarea id="tutor-question" name="question" required minlength="2" maxlength="1200" rows="4" placeholder="What is a preposition?"></textarea></div>
-      <div class="actions"><button class="button" type="submit">${icon('spark', 18)} Ask tutor</button></div>
+      <label class="option"><input type="checkbox" name="research"> Include Wikipedia references</label>
+      <div class="actions"><button class="button" type="submit">${icon('spark', 18)} Ask tutor</button>
+        <button class="button secondary" type="button" data-action="clear-tutor">Clear conversation</button></div>
       <div class="notice">AI answers can contain mistakes. When no AI service is configured, the tutor searches the lesson library for a relevant explanation.</div>
       <div id="tutor-result" class="result" aria-live="polite"></div>
     </form>
@@ -66,7 +69,10 @@ function formatTutor(value) {
 }
 
 export function tutorResult(data, s) {
-  return `<div class="example"><strong>Explanation</strong><p>${formatTutor(data.answer)}</p></div><p class="subtle">${esc(data.source)}</p>
+  return `<div class="example"><strong>Explanation</strong><p class="prewrap">${formatTutor(data.answer)}</p></div><p class="subtle">${esc(data.source)}</p>
+    ${data.researchUnavailable ? '<p class="notice">Wikipedia is temporarily unavailable.</p>' : ''}
+    ${(data.sources || []).length ? `<div class="rule"><strong>Wikipedia references</strong>
+      ${data.sources.map(w => `<p><a class="text-link" href="${esc(w.url)}" target="_blank" rel="noreferrer">${esc(w.title)}</a></p>`).join('')}</div>` : ''}
     <div class="actions">${data.lessons
       .map(id => {
         let x = s.lessons.find(l => l.id === id);
@@ -95,14 +101,19 @@ export function dictionary(s, vocab = false) {
       <div class="actions"><button class="button" type="submit">${icon('search', 17)} Look up word</button></div>
       <div id="dictionary-result" class="result" aria-live="polite"></div>
     </form>
-    <section class="section"><div class="section-head"><div><h2>${vocab ? 'Word collection' : 'Try a word'}</h2><p>Words from the starter vocabulary collection.</p></div></div>
+    ${vocab ? `<section class="section content-width"><h2>Word collection</h2>
+      <form id="vocab-form" class="filters"><div class="field"><label for="vocab-query">Search words</label><input id="vocab-query" name="q" maxlength="40" placeholder="Try a word or Hindi meaning"></div>
+      <button class="button" type="submit">Search collection</button></form>
+      <div id="vocab-results" aria-live="polite"></div></section>` : ''}
+    <section class="section"><div class="section-head"><div><h2>${vocab ? 'Try a word' : 'Try a word'}</h2><p>Explore a word from the learning collection.</p></div></div>
       <div class="actions">${words.map(w => `<button class="button secondary" data-action="lookup-word" data-word="${w}">${w}</button>`).join('')}</div></section>`;
 }
 export function dictionaryResult(data) {
   return `<div class="example"><h2>${esc(data.word)}</h2>
     <p>${esc(data.entries[0].phonetic)}</p>
     ${data.entries[0].audio ? `<button type="button" class="button secondary" data-action="audio" data-url="${esc(data.entries[0].audio)}">${icon('volume', 17)} Hear pronunciation</button>` : `<button type="button" class="button secondary" data-action="speak" data-word="${esc(data.word)}">${icon('volume', 17)} Hear pronunciation</button>`}
-    ${data.hindi ? `<p><strong>Hindi</strong> · ${esc(data.hindi)}</p><p><strong>Hinglish</strong> · ${esc(data.hinglish)}</p>` : ''}
+    ${data.hindi ? `<p><strong>Hindi</strong> · ${esc(data.hindi)}</p>` : ''}
+    ${data.hinglish ? `<p><strong>Hinglish</strong> · ${esc(data.hinglish)}</p>` : ''}
     ${data.forms.length ? `<p><strong>Word forms</strong> · ${data.forms.map(esc).join(', ')}</p>` : ''}</div>
     ${data.entries
       .map(
