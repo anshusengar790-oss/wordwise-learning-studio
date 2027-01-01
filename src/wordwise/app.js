@@ -1,3 +1,4 @@
+import { creatorFooter } from './creator.js';
 import {
   api,
   post,
@@ -50,7 +51,7 @@ function shell() {
     current.route
   );
   document.querySelector('#footer').innerHTML =
-    '<span>© Wordwise Learning Studio</span><div><a href="#/about">About</a><a href="#/contact">Contact</a><a href="#/privacy">Privacy</a></div>';
+    creatorFooter();
 }
 function render(scroll = true) {
   current = parseRoute();

@@ -1,4 +1,5 @@
-﻿import {
+import { socialLinks } from './creator.js';
+import {
   icon,
   esc,
   link,
@@ -214,7 +215,7 @@ export function progress(s) {
 export function information(route) {
   if (route === 'about')
     return `${head('Wordwise', 'About us', 'A learning workspace for English grammar and Hindiâ€“English practice.')}
-    <div class="card panel content-width"><h2>Learning approach</h2><p>Wordwise brings together short lessons, examples and practice for students in Classes 1â€“10. Explanations are available in English, Hindi and Hinglish.</p>
+    <div class="card panel content-width creator-card"><h2>Creator</h2><p>Wordwise Learning Studio was created by Anshu Sengar to make English grammar and Hindi–English learning more approachable for school students.</p><p>Find Anshu on Instagram and GitHub.</p>${socialLinks()}</div><div class="card panel content-width"><h2>Learning approach</h2><p>Wordwise brings together short lessons, examples and practice for students in Classes 1â€“10. Explanations are available in English, Hindi and Hinglish.</p>
     <p>Class assignments are suggested learning levels. Teachers can adapt the sequence to their school curriculum.</p>
     <p>Curriculum reference points include <a class="text-link" href="https://ncert.nic.in/pdf/publication/otherpublications/tilops101.pdf" target="_blank" rel="noreferrer">NCERT learning outcomes</a> and <a class="text-link" href="https://cbseacademic.nic.in/curriculum_2027.html" target="_blank" rel="noreferrer">CBSE curriculum</a>.</p></div>`;
   if (route === 'contact')
