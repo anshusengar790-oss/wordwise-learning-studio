@@ -86,7 +86,7 @@ export function topbar(s, route) {
     <button class="icon-button" data-action="theme" aria-label="Switch to ${s.theme === 'dark' ? 'light' : 'dark'} mode">${icon(s.theme === 'dark' ? 'sun' : 'moon', 19)}</button>
   </div>`;
 }
-export function home(s) {
+export function home(s, opening = false) {
   let tools = [
     [
       'translate',
@@ -121,7 +121,7 @@ export function home(s) {
       <h1 id="hero-title">English, made clear.</h1>
       <p>Explore a growing English learning library for Classes 1–10. Study grammar, practise writing and discover Hindi–English translations.</p>
       <div class="hero-actions">${link('library', 'Explore grammar', 'button', 'arrow')}${link('classes', 'Browse classes', 'text-link', '')}</div>
-      <div class="creator-signature">
+      <div class="creator-signature ${opening ? 'is-opening' : ''}">
         <span class="signature-brand">Wordwise</span>
         <span class="signature-by">by</span>
         <a class="signature-handle" href="https://www.instagram.com/x.ansh.u/" target="_blank" rel="noopener noreferrer" aria-label="@x.ansh.u on Instagram (opens in a new tab)">@x.ansh.u</a>

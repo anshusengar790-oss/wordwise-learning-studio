@@ -7,6 +7,7 @@ import { questions } from "./questions.ts";
 import { learnerWords as lexicon, vocabularyPage } from "./word-collection.ts";
 import { answerTutor, translateText, draftLetter, wikiSearch } from "./learning-services.ts";
 import { bankPage } from "./translation-bank.ts";
+import { teach, teachingModes, tutorExercises, type TeachingMode } from "./tutor-modes.ts";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -306,6 +307,39 @@ app.post("/api/quiz", (req, res) => {
 });
 
 // TUTOR AND TRANSLATION
+app.post("/api/tutor/teach", async (req, res) => {
+  const b = req.body || {};
+  const mode = String(b.mode || "ask");
+  const text = typeof b.text === "string" ? b.text.trim() : "";
+  const language = String(b.language || "en");
+  const level = Number(b.level || 5);
+  const difficulty = String(b.difficulty || "Intermediate");
+  if (!teachingModes.includes(mode as TeachingMode) || !text || text.length > 1200 ||
+      !["en","hi","hinglish"].includes(language) || !Number.isInteger(level) || level < 1 || level > 10 ||
+      !["Beginner","Intermediate","Advanced"].includes(difficulty)) {
+    return res.status(400).json({ detail: "Choose a mode, level and a short question." });
+  }
+  const history = Array.isArray(b.history) ? b.history.slice(-4)
+    .filter((x: any) => typeof x?.question === "string" && typeof x?.answer === "string")
+    .map((x: any) => ({ question:x.question.slice(0, 1200), answer:x.answer.slice(0, 2000) })) : [];
+  const learningTopics = Array.isArray(b.learningTopics) ? b.learningTopics
+    .filter((x: unknown) => typeof x === "string").slice(0, 8).map((x: string) => x.slice(0, 100)) : [];
+  try {
+    res.json(await teach({ mode:mode as TeachingMode, text, language:language as "en" | "hi" | "hinglish",
+      level, difficulty, history, learningTopics, research:b.research === true,
+      previous:typeof b.previous === "string" ? b.previous.slice(0, 100) : "" }));
+  } catch { res.status(503).json({ detail:"Teaching service is temporarily unavailable. Please try again." }); }
+});
+app.post("/api/tutor/exercises", (req, res) => {
+  const b = req.body || {};
+  const level = Number(b.level || 5), count = Number(b.count || 5);
+  const difficulty = String(b.difficulty || "All"), topic = String(b.topic || "").slice(0, 100);
+  if (!Number.isInteger(level) || level < 1 || level > 10 || !Number.isInteger(count) || count < 1 || count > 20 ||
+      !["All","Beginner","Intermediate","Advanced"].includes(difficulty)) {
+    return res.status(400).json({ detail:"Choose valid exercise settings." });
+  }
+  res.json(tutorExercises(topic, difficulty, count, level));
+});
 app.post("/api/tutor", async (req, res) => {
   const b = req.body || {};
   const question = typeof b.question === "string" ? b.question.trim() : "";

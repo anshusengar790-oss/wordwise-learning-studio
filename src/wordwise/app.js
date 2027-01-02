@@ -14,6 +14,7 @@ import {
 import * as views from './views.js';
 import * as tools from './tools.js';
 import * as study from './study-tools.js';
+import { studioView, mountStudio } from './tutor-studio.js';
 
 const state = {
   lessons: [],
@@ -29,6 +30,7 @@ const state = {
   tutorPrevious: '',
 };
 const main = document.querySelector('#main');
+let openingRender = true;
 let current = { route: 'home', params: new URLSearchParams() },
   searchTimer,
   searchVersion = 0;
@@ -64,7 +66,7 @@ function render(scroll = true) {
   let html;
   switch (route) {
     case 'home':
-      html = views.home(state);
+      html = views.home(state, openingRender);
       break;
     case 'library':
       html = views.library(state, params);
@@ -82,7 +84,7 @@ function render(scroll = true) {
       html = tools.translator(state);
       break;
     case 'tutor':
-      html = tools.tutor(state);
+      html = studioView();
       break;
     case 'translation-bank':
       html = study.sentenceLibrary();
@@ -119,6 +121,8 @@ function render(scroll = true) {
       html = views.information('about');
   }
   main.innerHTML = html;
+  openingRender = false;
+  if (route === 'tutor') mountStudio(state);
   if (route === 'translation-bank') loadBank(1, '');
   if (route === 'vocabulary') loadVocabulary(1, '');
   document.title = (views.routeNames[route] || 'Home') + ' | Wordwise';
@@ -240,6 +244,7 @@ function saveQuiz() {
   state.attempts.push({
     correct: r.correct,
     total: r.questions.length,
+    topics: r.topics || {},
     date: new Date().toISOString(),
   });
   state.attempts = state.attempts.slice(-100);
@@ -386,6 +391,11 @@ document.addEventListener('submit', async event => {
     else correct = normal(v.answer) === normal(q.answer);
     r.answered = true;
     if (correct) r.correct++;
+    r.topics ||= {};
+    const topicResult = r.topics[q.topic] || { correct:0, total:0 };
+    topicResult.total++;
+    if (correct) topicResult.correct++;
+    r.topics[q.topic] = topicResult;
     let answer =
       q.type === 'match'
         ? Object.entries(q.pairs)
@@ -545,6 +555,8 @@ document.addEventListener('click', async event => {
       let r = state.quiz;
       if (r?.answered) {
         r.correct++;
+        const topic = r.questions[r.index].topic;
+        if (r.topics?.[topic]) r.topics[topic].correct++;
         btn.disabled = true;
         toast('Answer counted as correct');
       }

@@ -46,7 +46,8 @@ export async function wikiSearch(query: string, language: 'en' | 'hi' = 'en'): P
 }
 
 // Optional hosted model. Without a configured key, the teaching library remains available.
-export async function generateText(instructions: string, input: unknown): Promise<string | null> {
+export async function generateText(instructions: string, input: unknown,
+  format?: { name:string; schema:Record<string, unknown> }): Promise<string | null> {
   const key = process.env.OPENAI_API_KEY;
   if (!key) return null;
   try {
@@ -56,6 +57,7 @@ export async function generateText(instructions: string, input: unknown): Promis
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4.1-mini',
         instructions, input: JSON.stringify(input), max_output_tokens: 1100, store: false,
+        ...(format ? { text:{ format:{ type:'json_schema', name:format.name, strict:true, schema:format.schema } } } : {}),
       }),
       signal: AbortSignal.timeout(22000),
     });

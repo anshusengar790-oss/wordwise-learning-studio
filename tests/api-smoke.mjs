@@ -30,6 +30,19 @@ try {
   assert.ok((await request('/api/translate', { text: 'Does Aarav remember the lesson on nouns?', source: 'en', target: 'hi' })).translation);
   assert.ok((await request('/api/letter', { kind: 'friendly', recipient: 'Riya', sender: 'Maya',
     subject: 'the reading club', details: 'We meet on Friday.' })).draft);
+  const correction = await request('/api/tutor/teach', { mode:'correct', text:'She go to school.',
+    language:'en', level:4, difficulty:'Beginner' });
+  assert.ok(correction.sections.some(s => s.text.includes('She goes to school.')));
+  for (const [mode, text] of [['explain','Noun'], ['ask','What is a noun?'],
+    ['conversation','Hello'], ['vocabulary','evidence'], ['translation','I go to school.']]) {
+    const data = await request('/api/tutor/teach', { mode, text, language:'en', level:4, difficulty:'Beginner' });
+    assert.ok(data.sections.length, mode);
+  }
+  const exercises = await request('/api/tutor/exercises', { level:4, difficulty:'All', count:10 });
+  assert.ok(exercises.questions.length);
+  assert.ok(exercises.questions.every(q => q.answer && q.explanation));
+  const types = new Set(exercises.questions.map(q => q.type));
+  for (const type of ['mcq','fill','correction']) assert.ok(types.has(type), type);
   console.log('Wordwise API smoke tests passed.');
 } finally {
   server.kill();
